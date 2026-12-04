@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en" translate="no">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="google" content="notranslate" />
+        <title>Dream Machine — describe a game, play it</title>
+        <meta
+            name="description"
+            content="Describe the game you wish existed. A Pollinations text model designs it as a spec, a deterministic engine makes it playable, and the link you share replays the same game for anyone."
+        />
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🎮</text></svg>" />
+        <link rel="stylesheet" href="styles.css" />
+        <script defer src="https://cdn.jsdelivr.net/npm/@pollinations/ui@0.1.0-alpha.20/dist/connect.js"></script>
+        <script defer src="app.js"></script>
+    </head>
+    <body>
+        <div class="glow glow-a"></div>
+        <div class="glow glow-b"></div>
+
+        <header class="topbar">
+            <a class="brand" href="./">
+                <span class="brand-mark">▶</span>
+                <span>Dream Machine</span>
+            </a>
+            <div class="topbar-right">
+                <div id="connect-slot" hidden>
+                    <span class="connect-hint">Connect needs the Pollinations UI script</span>
+                </div>
+                <polli-connect budget="5" expiry="7"></polli-connect>
+                <a
+                    class="badge"
+                    href="https://pollinations.ai"
+                    target="_blank"
+                    rel="noreferrer"
+                >
+                    <span class="badge-dot"></span>
+                    Made with pollinations.ai
+                </a>
+            </div>
+        </header>
+
+        <main>
+            <section class="hero">
+                <h1>Say the game out loud.<br /><em>Then play it.</em></h1>
+                <p class="lede">
+                    One line in, one playable arcade game out. The text model writes
+                    a game spec, a deterministic engine runs it, and the share link
+                    rebuilds the exact same game for whoever opens it.
+                </p>
+
+                <div class="forge">
+                    <label class="sr-only" for="wish">Describe your game</label>
+                    <input
+                        id="wish"
+                        type="text"
+                        autocomplete="off"
+                        placeholder="a jellyfish librarian dodging overdue books in a sunken archive"
+                    />
+                    <button id="forge" type="button"><span>forge game</span></button>
+                    <button id="surprise" type="button" class="ghost">surprise me</button>
+                </div>
+                <p id="status" class="status" role="status" aria-live="polite">
+                    Loading a seed game…
+                </p>
+            </section>
+
+            <section class="stage-wrap">
+                <div class="stage-head">
+                    <div>
+                        <h2 id="game-title">—</h2>
+                        <p id="game-tagline" class="tagline"></p>
+                    </div>
+                    <div class="stage-meta">
+                        <span id="game-level" class="level">—</span>
+                        <span id="score-tag" class="score">score 0</span>
+                    </div>
+                </div>
+
+                <div class="canvas-shell">
+                    <canvas id="stage" width="960" height="540" aria-label="Game area"></canvas>
+                    <div id="overlay" class="overlay" hidden>
+                        <h3 id="overlay-title">Ready</h3>
+                        <p id="overlay-body"></p>
+                        <button type="button">Play</button>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <button id="replay" type="button" class="ghost">restart</button>
+                    <button id="share" type="button" class="ghost">share this game</button>
+                    <span class="keys">
+                        keys: ← → ↑ ↓ or WASD · space to fire / jump · or just drag
+                    </span>
+                </div>
+            </section>
+
+            <section class="briefing-wrap">
+                <h2>The spec the model wrote</h2>
+                <p class="fineprint">
+                    This is data, not code. It is validated and clamped before the
+                    engine runs it, which is why a strange completion still produces a
+                    playable game instead of a broken page.
+                </p>
+                <dl id="briefing" class="briefing"></dl>
+            </section>
+
+            <section class="how">
+                <div class="how-card">
+                    <h3>1 · wish</h3>
+                    <p>
+                        Your sentence goes to a Pollinations text model with a fixed
+                        JSON contract: archetype, entities, physics numbers, palette.
+                    </p>
+                </div>
+                <div class="how-card">
+                    <h3>2 · validate</h3>
+                    <p>
+                        Every field is range-checked. Unknown archetypes collapse to a
+                        safe loop, missing roles are repaired, colours must be hex.
+                    </p>
+                </div>
+                <div class="how-card">
+                    <h3>3 · play &amp; share</h3>
+                    <p>
+                        The spec is packed into the URL fragment. Opening the link runs
+                        the identical game — a fair challenge, not a reroll.
+                    </p>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>
+                Calls run on your own Pollinations key via
+                <a href="https://github.com/pollinations/pollinations/blob/main/BRING_YOUR_OWN_POLLEN.md" target="_blank" rel="noreferrer">Pollinations Pay</a>.
+                Nothing is stored on a server — the game lives in the link.
+            </p>
+        </footer>
+    </body>
+</html>
