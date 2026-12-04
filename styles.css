@@ -1,0 +1,576 @@
+:root {
+    --bg: #050b1f;
+    --mid: #123055;
+    --accent: #3fe0d0;
+    --warm: #ffd166;
+    --hot: #ff5d73;
+    --ink: #e8eefc;
+    --muted: #93a3c4;
+    --line: rgba(232, 238, 252, 0.14);
+    --panel: rgba(10, 16, 34, 0.72);
+    --radius: 18px;
+    font-synthesis: none;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    background:
+        radial-gradient(900px 600px at 15% -10%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%),
+        radial-gradient(760px 520px at 88% 8%, color-mix(in srgb, var(--hot) 18%, transparent), transparent 62%),
+        linear-gradient(180deg, var(--bg) 0%, #03060f 100%);
+    color: var(--ink);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.55;
+    overflow-x: hidden;
+    transition: background 420ms ease;
+}
+
+.glow {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(70px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.55;
+    animation: drift 18s ease-in-out infinite alternate;
+}
+
+.glow-a {
+    width: 420px;
+    height: 420px;
+    top: -140px;
+    left: -80px;
+    background: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.glow-b {
+    width: 380px;
+    height: 380px;
+    bottom: -160px;
+    right: -60px;
+    background: color-mix(in srgb, var(--warm) 45%, transparent);
+    animation-delay: -7s;
+}
+
+@keyframes drift {
+    from {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    to {
+        transform: translate3d(40px, 30px, 0) scale(1.12);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .glow {
+        animation: none;
+    }
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ── top bar ─────────────────────────────────────────────────────────────── */
+
+.topbar {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px clamp(16px, 4vw, 48px);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(14px);
+    background: rgba(4, 8, 18, 0.45);
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 650;
+    letter-spacing: 0.01em;
+}
+
+.brand-mark {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    font-size: 12px;
+    color: #04060f;
+    background: linear-gradient(140deg, var(--accent), var(--warm));
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.connect-hint {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--ink);
+    font-size: 12.5px;
+    text-decoration: none;
+    transition: border-color 160ms ease, transform 160ms ease;
+}
+
+.badge:hover {
+    border-color: color-mix(in srgb, var(--accent) 65%, transparent);
+    transform: translateY(-1px);
+}
+
+.badge-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+/* ── layout ──────────────────────────────────────────────────────────────── */
+
+main {
+    position: relative;
+    z-index: 1;
+    width: min(1080px, 100% - 32px);
+    margin: 0 auto;
+    padding: clamp(28px, 5vw, 56px) 0 64px;
+    display: grid;
+    gap: clamp(28px, 4vw, 44px);
+}
+
+h1 {
+    margin: 0 0 14px;
+    font-size: clamp(32px, 5.2vw, 54px);
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+    font-weight: 700;
+}
+
+h1 em {
+    font-style: normal;
+    background: linear-gradient(96deg, var(--accent), var(--warm) 70%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.lede {
+    margin: 0;
+    max-width: 62ch;
+    color: var(--muted);
+    font-size: clamp(14.5px, 1.5vw, 16.5px);
+}
+
+/* ── forge form ──────────────────────────────────────────────────────────── */
+
+.forge {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 26px;
+}
+
+#wish {
+    flex: 1 1 340px;
+    min-width: 0;
+    padding: 15px 18px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: rgba(6, 11, 24, 0.75);
+    color: var(--ink);
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+#wish::placeholder {
+    color: color-mix(in srgb, var(--muted) 78%, transparent);
+}
+
+#wish:focus {
+    border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+button {
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 14px;
+    border: 1px solid transparent;
+    padding: 14px 22px;
+    color: #04060f;
+    background: linear-gradient(140deg, var(--accent), color-mix(in srgb, var(--accent) 55%, var(--warm)));
+    box-shadow: 0 10px 26px color-mix(in srgb, var(--accent) 26%, transparent);
+    transition: transform 130ms ease, box-shadow 160ms ease, opacity 160ms ease;
+}
+
+button:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 14px 32px color-mix(in srgb, var(--accent) 34%, transparent);
+}
+
+button:active:not(:disabled) {
+    transform: translateY(1px) scale(0.995);
+}
+
+button:disabled {
+    opacity: 0.62;
+    cursor: progress;
+}
+
+button[data-busy="true"] span::after {
+    content: "";
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-left: 9px;
+    border-radius: 50%;
+    border: 2px solid rgba(4, 6, 15, 0.35);
+    border-top-color: #04060f;
+    animation: spin 700ms linear infinite;
+    vertical-align: -1px;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+button.ghost {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: var(--line);
+    color: var(--ink);
+    box-shadow: none;
+    font-weight: 550;
+}
+
+button.ghost:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
+}
+
+.status {
+    margin: 14px 0 0;
+    font-size: 13.5px;
+    color: var(--muted);
+    min-height: 20px;
+}
+
+.status[data-tone="ok"] {
+    color: color-mix(in srgb, var(--accent) 82%, white);
+}
+
+.status[data-tone="warn"] {
+    color: var(--warm);
+}
+
+.status[data-tone="bad"] {
+    color: var(--hot);
+}
+
+/* ── stage ───────────────────────────────────────────────────────────────── */
+
+.stage-wrap {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--panel);
+    backdrop-filter: blur(18px);
+    padding: clamp(14px, 2vw, 22px);
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.42);
+}
+
+.stage-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+
+.stage-head h2 {
+    margin: 0;
+    font-size: clamp(20px, 2.6vw, 27px);
+    letter-spacing: -0.015em;
+}
+
+.tagline {
+    margin: 3px 0 0;
+    color: var(--muted);
+    font-size: 13.5px;
+}
+
+.stage-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.5px;
+}
+
+.level,
+.score {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--muted);
+}
+
+.score {
+    color: var(--warm);
+    border-color: color-mix(in srgb, var(--warm) 34%, transparent);
+    font-variant-numeric: tabular-nums;
+}
+
+.canvas-shell {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: #03060f;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    touch-action: none;
+    cursor: crosshair;
+}
+
+.overlay {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    gap: 10px;
+    text-align: center;
+    padding: 24px;
+    background: rgba(3, 6, 15, 0.76);
+    backdrop-filter: blur(6px);
+    animation: fade 200ms ease;
+}
+
+.overlay[hidden] {
+    display: none;
+}
+
+.overlay h3 {
+    margin: 0;
+    font-size: 24px;
+    letter-spacing: -0.01em;
+}
+
+.overlay p {
+    margin: 0;
+    max-width: 46ch;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.overlay button {
+    justify-self: center;
+    margin-top: 6px;
+    padding: 12px 26px;
+}
+
+@keyframes fade {
+    from {
+        opacity: 0;
+    }
+}
+
+.controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+}
+
+.controls button {
+    padding: 10px 16px;
+    font-size: 13.5px;
+}
+
+.keys {
+    color: var(--muted);
+    font-size: 12.5px;
+    margin-left: auto;
+}
+
+/* ── briefing ────────────────────────────────────────────────────────────── */
+
+.briefing-wrap h2 {
+    margin: 0 0 6px;
+    font-size: clamp(18px, 2.2vw, 22px);
+}
+
+.fineprint {
+    margin: 0 0 18px;
+    max-width: 68ch;
+    color: var(--muted);
+    font-size: 13.5px;
+}
+
+.briefing {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+}
+
+.brief-row {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 14px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.025);
+}
+
+.brief-row dt {
+    color: var(--muted);
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.brief-row dd {
+    margin: 0;
+    font-size: 14px;
+}
+
+.roster {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.chip {
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.chip-hazard {
+    border-color: color-mix(in srgb, var(--hot) 48%, transparent);
+    color: color-mix(in srgb, var(--hot) 84%, white);
+}
+
+.chip-target {
+    border-color: color-mix(in srgb, var(--accent) 48%, transparent);
+    color: color-mix(in srgb, var(--accent) 84%, white);
+}
+
+.chip-powerup {
+    border-color: color-mix(in srgb, var(--warm) 48%, transparent);
+    color: color-mix(in srgb, var(--warm) 88%, white);
+}
+
+/* ── how it works ────────────────────────────────────────────────────────── */
+
+.how {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
+}
+
+.how-card {
+    padding: 18px 20px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.025);
+}
+
+.how-card h3 {
+    margin: 0 0 8px;
+    font-size: 13.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+
+.how-card p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13.5px;
+}
+
+footer {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--line);
+    padding: 22px clamp(16px, 4vw, 48px) 40px;
+    color: var(--muted);
+    font-size: 12.5px;
+    text-align: center;
+}
+
+footer a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+footer a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+    .brief-row {
+        grid-template-columns: 1fr;
+        gap: 4px;
+    }
+
+    .keys {
+        margin-left: 0;
+    }
+}
