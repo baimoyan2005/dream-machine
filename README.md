@@ -6,7 +6,11 @@ game for anyone who opens it.
 
 Built for [Pollinations Quest #20021 — "Describe a game, get a playable game"](https://github.com/pollinations/pollinations/issues/20021).
 
-[![Made with pollinations.ai](https://img.shields.io/badge/made%20with-pollinations.ai-3fe0d0)](https://pollinations.ai)
+[![Made with pollinations.ai](https://raw.githubusercontent.com/pollinations/pollinations/main/packages/ui/src/brand/badge-made-with.svg)](https://pollinations.ai/?ref=badge)
+
+Live: https://wbapp-cnlgzxkpipnz1y9lxpef0j.app.workbuddy.host/?sharecode=EZQ6QXBW74
+
+![Dream Machine running a forged game](.submission/screenshot.png)
 
 ## Why it is built this way
 
