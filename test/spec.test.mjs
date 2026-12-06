@@ -30,7 +30,9 @@ function loadApp() {
         localStorage: { getItem: () => null, setItem() {} },
         requestAnimationFrame: () => 0,
         performance: { now: () => 0 },
-        CustomEvent: class {},
+        CustomEvent: class {
+            constructor(type, options) { this.type = type; this.detail = options?.detail; }
+        },
         btoa: (value) => Buffer.from(value, "binary").toString("base64"),
         // Browsers reject base64 whose length is not a multiple of four, which
         // Node's Buffer silently tolerates. Mirror the strict behaviour so the
@@ -249,3 +251,77 @@ test("hazards cost a life and can end the run", () => {
 });
 
 console.log(`\n${passed} checks passed`);
+
+// ── win condition (12-06 fix: a goal that can actually be reached) ──────────
+
+function testCanvas() {
+    return {
+        getContext: () => new Proxy({}, { get: () => () => {} }),
+        addEventListener() {},
+        dispatchEvent() {},
+        getBoundingClientRect: () => ({ left: 0, top: 0, width: 960, height: 540 }),
+        setPointerCapture() {},
+    };
+}
+
+test("win target comes from data, not from prose alone", () => {
+    const seed = SEEDS[0];
+    // explicit number wins
+    const explicit = normaliseSpec({ ...seed, targetScore: 123 }, seed.wish);
+    assert.equal(explicit.targetScore, 123, "explicit targetScore is kept");
+    // otherwise parse the number out of winCondition
+    const parsed = normaliseSpec({ ...seed, targetScore: undefined }, seed.wish);
+    assert.equal(parsed.targetScore, 300, "300 is parsed from winCondition");
+    // and a game with no number at all still gets a playable target
+    const fallback = normaliseSpec(
+        { ...seed, targetScore: undefined, winCondition: "Have fun." },
+        seed.wish,
+    );
+    assert.ok(fallback.targetScore >= 50, "fallback target is a real number");
+});
+
+test("reaching the target ends the run as a win", () => {
+    const spec = normaliseSpec(JSON.parse(JSON.stringify(SEEDS[0])), SEEDS[0].wish);
+    spec.targetScore = 30;
+    const game = new Game(testCanvas(), spec, () => {});
+    game.running = true;
+    let result = null;
+    game.canvas.dispatchEvent = (event) => { result = event.detail; };
+    // two target pickups worth 15 each put the score at the target
+    for (let index = 0; index < 2; index += 1) {
+        game.items.push({
+            entity: { ...spec.entities[1], role: "target", points: 15, size: 1 },
+            x: game.player.x,
+            y: game.player.y,
+            vx: 0,
+            vy: 0,
+            age: 0,
+        });
+        game.collide();
+    }
+    assert.equal(game.score, 30, "score reached the target");
+    assert.equal(game.over, true, "the run ended");
+    assert.ok(result && result.won === true, "gameover reports a win");
+    assert.equal(result.target, 30, "gameover carries the target");
+});
+
+test("losing all lives still ends the run as a loss", () => {
+    const spec = normaliseSpec(JSON.parse(JSON.stringify(SEEDS[0])), SEEDS[0].wish);
+    spec.targetScore = 1000; // unreachable, so a hazard must be the cause
+    const game = new Game(testCanvas(), spec, () => {});
+    game.running = true;
+    let result = null;
+    game.canvas.dispatchEvent = (event) => { result = event.detail; };
+    game.lives = 1;
+    game.items.push({
+        entity: { ...spec.entities[0], role: "hazard", size: 1 },
+        x: game.player.x,
+        y: game.player.y,
+        vx: 0,
+        vy: 0,
+        age: 0,
+    });
+    game.collide();
+    assert.equal(game.over, true, "the run ended");
+    assert.ok(result && result.won === false, "gameover reports a loss, not a win");
+});
