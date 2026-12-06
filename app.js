@@ -62,6 +62,7 @@ const SPEC_SHAPE = `{
   "level": { "name": "level name, max 24 chars", "gravity": 0.5, "spawnRate": 1.2, "scrollSpeed": 3.0 },
   "palette": ["#0b1026", "#1b2a5b", "#4dd0e1", "#ffd166", "#ef476f"],
   "winCondition": "what counts as winning, one short sentence",
+  "targetScore": 300,
   "loseCondition": "what ends the run, one short sentence"
 }`;
 
@@ -72,6 +73,7 @@ const RULES = `Rules:
 - collect: targets and hazards both drift in, the player gathers targets.
 - runner: the world scrolls sideways, the player jumps gaps and hazards.
 - 3 to 6 entities. Include at least one hazard and at least one target or powerup.
+- targetScore MUST be a number 50..2000: the score the player needs to win. It must match the number written in winCondition.
 - speed 0.4..3.0, size 0.6..1.8, points 1..200, weight 1..10 (higher weight = more common).
 - palette: exactly 5 hex colours, dark background first, then mid tone, then three accents.
 - No copyrighted characters, no real people, no brands. Describe sprites generically.
@@ -82,6 +84,30 @@ const RULES = `Rules:
 
 const clamp = (value, min, max) =>
     Math.min(max, Math.max(min, Number.isFinite(value) ? value : min));
+
+/**
+ * Pull the win target out of the spec. A game is only winnable when the engine
+ * knows the number, so we prefer an explicit targetScore, then a number written
+ * in winCondition ("Collect 300 points of lantern light" -> 300), then a safe
+ * default derived from the available scoring entities.
+ */
+function targetScoreFor(raw, entities) {
+    const explicit = Number(raw?.targetScore);
+    if (Number.isFinite(explicit) && explicit >= 50 && explicit <= 2000) {
+        return Math.round(explicit);
+    }
+    const match = String(raw?.winCondition || "").match(/\d[\d,\s]*/);
+    if (match) {
+        const parsed = Number(match[0].replace(/[\s,]/g, ""));
+        if (Number.isFinite(parsed) && parsed >= 50 && parsed <= 2000) {
+            return Math.round(parsed);
+        }
+    }
+    const scoring = entities
+        .filter((entity) => entity.role !== "hazard")
+        .reduce((sum, entity) => sum + entity.points * entity.weight, 0);
+    return clamp(Math.round((scoring || 100) / 4 / 10) * 10, 50, 2000);
+}
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
@@ -169,6 +195,7 @@ function normaliseSpec(raw, wish) {
         },
         palette: normalisePalette(source.palette),
         winCondition: shortText(source.winCondition, "Reach the target score.", 120),
+        targetScore: targetScoreFor(source, entities),
         loseCondition: shortText(source.loseCondition, "One hit ends the run.", 120),
     };
 }
@@ -514,6 +541,10 @@ class Game {
             this.boom(item.x, item.y, item.entity.role === "powerup" ? this.spec.palette[3] : this.spec.palette[2]);
             if (item.entity.role === "powerup" && this.lives < 5) this.lives += 1;
             this.onScore?.(Math.floor(this.score));
+            if (this.score >= this.spec.targetScore && !this.over) {
+                this.end(true);
+                return;
+            }
         }
 
         for (const bullet of this.bullets) {
@@ -525,6 +556,11 @@ class Game {
                     bullet.dead = true;
                     this.score += Math.max(2, Math.round(item.entity.points / 2));
                     this.boom(item.x, item.y, this.spec.palette[2]);
+                    this.onScore?.(Math.floor(this.score));
+                    if (this.score >= this.spec.targetScore && !this.over) {
+                        this.end(true);
+                        return;
+                    }
                 }
             }
         }
@@ -545,10 +581,12 @@ class Game {
         }
     }
 
-    end() {
+    end(won = false) {
         this.over = true;
         this.running = false;
-        const event = new CustomEvent("gameover", { detail: { score: Math.floor(this.score) } });
+        const event = new CustomEvent("gameover", {
+            detail: { score: Math.floor(this.score), won, target: this.spec.targetScore },
+        });
         this.canvas.dispatchEvent(event);
     }
 
@@ -698,6 +736,7 @@ const SEEDS = [
         level: { name: "flooded ward nine", gravity: 0.4, spawnRate: 0.95, scrollSpeed: 2.6 },
         palette: ["#050b1f", "#123055", "#3fe0d0", "#ffd166", "#ff5d73"],
         winCondition: "Collect 300 points of lantern light.",
+        targetScore: 300,
         loseCondition: "Three hooks end the swim.",
     },
     {
@@ -717,6 +756,7 @@ const SEEDS = [
         level: { name: "outer ring", gravity: 0.3, spawnRate: 1.1, scrollSpeed: 3.4 },
         palette: ["#04060f", "#141a33", "#7cc7ff", "#ffb703", "#ff4d6d"],
         winCondition: "Sweep 400 points of junk.",
+        targetScore: 400,
         loseCondition: "Two impacts crack the hull.",
     },
     {
@@ -735,6 +775,7 @@ const SEEDS = [
         level: { name: "the dry sea", gravity: 0.5, spawnRate: 0.85, scrollSpeed: 2.4 },
         palette: ["#1a1108", "#4a2f18", "#f2c66d", "#7ee0c0", "#e2543f"],
         winCondition: "Carry 350 points of water home.",
+        targetScore: 350,
         loseCondition: "Two stings end the delivery.",
     },
     {
@@ -753,6 +794,7 @@ const SEEDS = [
         level: { name: "old town roofs", gravity: 0.7, spawnRate: 1.3, scrollSpeed: 4.2 },
         palette: ["#080d14", "#1d2b3a", "#8fd3ff", "#ffd166", "#ff6b6b"],
         winCondition: "Run 500 metres of rooftop.",
+        targetScore: 500,
         loseCondition: "One fall or two impacts.",
     },
 ];
@@ -843,20 +885,34 @@ function mount(spec, { autoplay = false } = {}) {
     document.documentElement.style.setProperty("--hot", spec.palette[4]);
 
     renderBriefing(spec);
-    scoreTag.textContent = "score 0";
+    scoreTag.textContent = `score 0 / ${spec.targetScore}`;
 
     game = new Game(canvas, spec, (score) => {
-        scoreTag.textContent = `score ${score}`;
+        scoreTag.textContent = `score ${score} / ${spec.targetScore}`;
     });
     canvas.addEventListener(
         "gameover",
         (event) => {
-            const { score } = event.detail;
+            const { score, won, target } = event.detail;
             const best = Math.max(score, Number(localStorage.getItem("dream-best") || 0));
             localStorage.setItem("dream-best", String(best));
-            showOverlay("Run over", `${spec.loseCondition} You scored ${score}. Best so far: ${best}.`, "Play again");
+            if (won) {
+                const wins = Number(localStorage.getItem("dream-wins") || 0) + 1;
+                localStorage.setItem("dream-wins", String(wins));
+                showOverlay(
+                    "You won!",
+                    `${spec.winCondition} Reached ${score} / ${target} points. Wins so far: ${wins}.`,
+                    "Play again",
+                );
+            } else {
+                showOverlay(
+                    "Run over",
+                    `${spec.loseCondition} You scored ${score} of ${target} needed. Best so far: ${best}.`,
+                    "Play again",
+                );
+            }
         },
-        { once: true },
+        { once: false },
     );
 
     const url = new URL(location.href);
